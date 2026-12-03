@@ -112,6 +112,15 @@ struct PublicationService {
     return await material(stored)
   }
 
+  /// Descarga una foto desde una URL ya firmada, sin cabeceras de sesión.
+  nonisolated static func photoData(from url: URL) async throws -> Data {
+    let (data, response) = try await URLSession.shared.data(from: url)
+    guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+      throw AuthFailure.message("No se pudo descargar la foto.")
+    }
+    return data
+  }
+
   private func patch(_ id: UUID, fields: [String: Any], editableOnly: Bool = false) async throws -> Row {
     var path = "/rest/v1/materials?id=eq.\(id)&owner_id=eq.\(userID)"
     if editableOnly { path += "&status=in.(Disponible,Reservado)" }

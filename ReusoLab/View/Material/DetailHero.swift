@@ -66,7 +66,7 @@ struct DetailHero: View {
     photo = nil; cutout = nil; tint = nil
     var data = item.photo
     if data == nil, let url = item.photoURL {
-      data = try? await URLSession.shared.data(from: url).0
+      data = try? await PublicationService.photoData(from: url)
     }
     guard !Task.isCancelled, let data, let image = UIImage(data: data) else { return }
     photo = image
