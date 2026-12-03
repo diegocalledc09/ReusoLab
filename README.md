@@ -1,6 +1,19 @@
 # ReusoLab
 
+> Lo que sobra hoy, sirve mañana.
+
 App iOS para que estudiantes ofrezcan, busquen y regalen materiales que otros pueden reutilizar. Es un piloto académico.
+
+- **Problema:** al terminar un curso o proyecto sobran materiales útiles, mientras otro estudiante necesita comprarlos.
+- **Para quién:** estudiantes que hacen maquetas, electrónica, arte o talleres.
+- **Video en YouTube:** pendiente.
+- **Ficha en Vitrina:** pendiente.
+
+## Capturas
+
+| Buscar | Detalle | Publicar | Ayuda con IA |
+|---|---|---|---|
+| ![Lista de materiales](Docs/capturas/01-busco.png) | ![Detalle de un material](Docs/capturas/02-detalle.png) | ![Mis publicaciones](Docs/capturas/03-tengo.png) | ![Datos sugeridos por la IA](Docs/capturas/04-ia.png) |
 
 ## Qué hace
 
@@ -17,7 +30,30 @@ App iOS para que estudiantes ofrezcan, busquen y regalen materiales que otros pu
 - Supabase: cuentas, base de datos, fotos y función de IA. Los permisos se controlan en la base de datos (RLS).
 - GoogleSignIn-iOS mediante Swift Package Manager.
 
+## Arquitectura
+
+`View` (pantalla) → `ViewModel` (estado y reglas) → `Service` (red y archivos) → Supabase.
+
+- Los servicios usan peticiones REST con `async/await`.
+- El token para renovar la sesión se guarda en el Keychain del iPhone.
+- La app solo contiene la dirección y la clave pública de Supabase. La clave de Gemini está en los secretos del servidor.
+
+## Inteligencia artificial
+
+1. La persona elige una foto con la opción **Rellenar al elegir una foto** activa.
+2. `MaterialAIService` la envía a la función `analyze-material` de Supabase.
+3. La función comprueba la sesión y consulta a Gemini.
+4. La app muestra título, categoría y descripción para que la persona los corrija. No publica sola.
+
+Mientras espera muestra «Analizando el material…». Si falla, muestra el error, permite reintentar y se puede llenar todo a mano.
+
+**Cómo probarla:** entra con tu cuenta → Tengo → Ofrecer un material → Elegir fotografía. Comprueba que se llenen los datos.
+
+**Resultado:** el 3 de diciembre de 2026, en el simulador, una foto de varillas dio «Varillas de madera», categoría Maquetas. Falta repetirlo en un iPhone físico.
+
 ## Cómo abrirlo
+
+Compilado con Xcode 27.0. Requiere iOS 17 o posterior e internet. La configuración pública ya está incluida.
 
 1. Abre `ReusoLab.xcodeproj` en Xcode y espera a que descargue los paquetes.
 2. Elige el esquema `ReusoLab` y un simulador.
